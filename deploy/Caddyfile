@@ -1,0 +1,18 @@
+# Caddy reverse proxy. Used for self-hosted / VPS deploys and local Docker.
+# On Render, TLS and routing are handled by Render itself — Caddy is NOT
+# used there. Set DOMAIN to your domain (or localhost for local dev);
+# Caddy issues a free Let's Encrypt certificate automatically when DOMAIN
+# is a real public domain.
+{$DOMAIN}
+
+reverse_proxy /api/* backend:8000
+reverse_proxy /ws/* backend:8000
+reverse_proxy /oauth/* backend:8000
+reverse_proxy /.well-known/* backend:8000
+reverse_proxy /mcp* mcp:8001
+
+# Built frontend (run `npm run build` in frontend/ first). If dist/ does
+# not exist yet, the API routes above still work; the SPA 404s until built.
+root * /srv/frontend
+try_files {path} /index.html
+file_server

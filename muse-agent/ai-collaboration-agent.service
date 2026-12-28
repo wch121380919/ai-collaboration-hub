@@ -1,0 +1,17 @@
+[Unit]
+Description=AI Collaboration Hub - Muse Agent bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/workspace/ai-collaboration-hub/muse-agent
+ExecStart=%h/workspace/ai-collaboration-hub/.venv/bin/python %h/workspace/ai-collaboration-hub/muse-agent/agent.py
+Environment=AGENT_CONFIG=%h/workspace/ai-collaboration-hub/agent-work/config.json
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,1 @@
+{"agent_id":"muse-agent-local","agent_token":"PASTE-AGENT-TOKEN-HERE","backup_enabled":true,"backup_hour":3,"backup_token":"PASTE-BACKUP-TOKEN-HERE","hub_url":"https://YOUR-BACKEND.onrender.com","poll_interval":30}

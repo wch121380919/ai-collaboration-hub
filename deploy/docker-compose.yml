@@ -1,0 +1,79 @@
+# Local development stack (no cloud account needed).
+# Usage: docker compose -f deploy/docker-compose.yml up -d --build
+# Frontend runs separately: cd frontend && npm install && npm run dev
+# (vite dev server on :5173 proxies /api, /ws and /mcp to the backend).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hub-dev-only
+      POSTGRES_DB: hub
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://hub:hub-dev-only@db:5432/hub
+      SECRET_KEY: dev-only-change-me-in-production
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: change-me-now
+      AGENT_TOKEN: dev-agent-token
+      MCP_TOKEN: dev-mcp-token
+      BACKUP_TOKEN: dev-backup-token
+      BACKEND_PUBLIC_URL: http://localhost:8000
+      MCP_PUBLIC_URL: http://localhost:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../backend:/app
+
+  mcp:
+    build:
+      context: ../mcp-server
+      dockerfile: Dockerfile
+    environment:
+      BACKEND_URL: http://backend:8000
+      MCP_TOKEN: dev-mcp-token
+      BACKEND_PUBLIC_URL: http://localhost:8000
+      MCP_PUBLIC_URL: http://localhost:8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      - backend
+    volumes:
+      - ../mcp-server:/app
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv/frontend:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - mcp
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

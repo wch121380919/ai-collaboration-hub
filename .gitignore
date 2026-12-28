@@ -1,0 +1,12 @@
+*.log
+*.pyc
+.DS_Store
+.env
+.pytest_cache/
+.venv/
+__pycache__/
+agent-work/
+backups/
+frontend/dist/
+hub.db
+node_modules/
